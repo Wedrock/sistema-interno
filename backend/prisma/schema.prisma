@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Departamento {
+  id           String        @id @default(uuid())
+  nome         String        @unique
+  criadoEm     DateTime      @default(now())
+  atualizadoEm DateTime      @updatedAt
+  funcionarios Funcionario[]
+
+  @@map("departamentos")
+}
+
+model Funcionario {
+  id             String       @id @default(uuid())
+  nome           String
+  email          String       @unique
+  cargo          String
+  salario        Decimal      @db.Decimal(10, 2)
+  dataAdmissao   DateTime
+  ativo          Boolean      @default(true)
+  departamentoId String
+  departamento   Departamento @relation(fields: [departamentoId], references: [id])
+  criadoEm       DateTime     @default(now())
+  atualizadoEm   DateTime     @updatedAt
+
+  @@map("funcionarios")
+}
