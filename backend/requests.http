@@ -1,0 +1,26 @@
+@baseUrl = http://localhost:3333
+
+### Listar departamentos
+GET {{baseUrl}}/departamentos
+
+### Criar departamento
+POST {{baseUrl}}/departamentos
+Content-Type: application/json
+
+{
+  "nome": "Financeiro"
+}
+
+### Buscar departamento por id
+GET {{baseUrl}}/departamentos/COLE_O_ID_AQUI
+
+### Atualizar departamento
+PUT {{baseUrl}}/departamentos/COLE_O_ID_AQUI
+Content-Type: application/json
+
+{
+  "nome": "Financeiro e Contabilidade"
+}
+
+### Excluir departamento
+DELETE {{baseUrl}}/departamentos/COLE_O_ID_AQUI

@@ -1,8 +1,13 @@
-import { Router } from 'express';
-const routes = Router();
+import { Router } from 'express'
 
-routes.get('/health', (req, res) => {
-    response.status(200).json({ status: 'ok' });
-});
+import { departamentosRoutes } from './modules/departamentos/departamentos.routes'
 
-export default routes;
+const routes = Router()
+
+routes.get('/health', (request, response) => {
+  response.json({ status: 'ok' })
+})
+
+routes.use('/departamentos', departamentosRoutes)
+
+export { routes }
