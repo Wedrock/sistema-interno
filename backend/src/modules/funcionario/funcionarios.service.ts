@@ -1,4 +1,15 @@
+import { Prisma } from '../../generated/prisma/client';
+import { Paginacao } from '../../lib/http';
 import { prisma } from '../../lib/prisma';
+
+interface FiltrosFuncionario {
+    busca?: string;
+    departamentoId?: string;
+    cargo?: string;
+    ativo?: boolean;
+    admissaoDe?: Date;
+    admissaoAte?: Date;
+}
 
 interface DadosFuncionario {
     nome: string;
@@ -20,11 +31,38 @@ function prepararDados(dados: Partial<DadosFuncionario>) {
 }
 
 export class FuncionarioService {
-    async listar() {
-        return prisma.funcionario.findMany({
-            orderBy: { nome: 'asc' },
-            include: { departamento: true },
-        });
+    async listar(
+        filtros: FiltrosFuncionario,
+        paginacao: Paginacao,
+        orderBy: Prisma.FuncionarioOrderByWithRelationInput = { nome: 'asc' },
+    ) {
+        const where: Prisma.FuncionarioWhereInput = {
+            departamentoId: filtros.departamentoId,
+            ativo: filtros.ativo,
+            ...(filtros.cargo && { cargo: { contains: filtros.cargo, mode: 'insensitive' } }),
+            ...(filtros.busca && {
+                OR: [
+                    { nome: { contains: filtros.busca, mode: 'insensitive' } },
+                    { email: { contains: filtros.busca, mode: 'insensitive' } },
+                ],
+            }),
+            ...((filtros.admissaoDe || filtros.admissaoAte) && {
+                dataAdmissao: { gte: filtros.admissaoDe, lte: filtros.admissaoAte },
+            }),
+        };
+
+        const [dados, total] = await prisma.$transaction([
+            prisma.funcionario.findMany({
+                where,
+                orderBy,
+                skip: paginacao.skip,
+                take: paginacao.take,
+                include: { departamento: true },
+            }),
+            prisma.funcionario.count({ where }),
+        ]);
+
+        return { dados, total };
     }
 
     async buscarPorId(id: string) {
@@ -54,4 +92,4 @@ export class FuncionarioService {
     }
 }
 
-export type { DadosFuncionario };
+export type { DadosFuncionario, FiltrosFuncionario };

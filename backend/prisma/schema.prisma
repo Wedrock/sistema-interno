@@ -7,12 +7,32 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PapelUsuario {
+  ADMIN
+  USUARIO
+}
+
+enum StatusCompra {
+  SOLICITADA
+  APROVADA
+  RECEBIDA
+  CANCELADA
+}
+
+enum StatusPeriferico {
+  DISPONIVEL
+  EM_USO
+  MANUTENCAO
+  DESCARTADO
+}
+
 model Departamento {
   id           String        @id @default(uuid())
   nome         String        @unique
   criadoEm     DateTime      @default(now())
   atualizadoEm DateTime      @updatedAt
   funcionarios Funcionario[]
+  compras      Compra[]
 
   @@map("departamentos")
 }
@@ -30,5 +50,99 @@ model Funcionario {
   criadoEm       DateTime     @default(now())
   atualizadoEm   DateTime     @updatedAt
 
+  usuario      Usuario?
+  atividades   Atividade[]
+  compras      Compra[]
+  perifericos  Periferico[]
+
   @@map("funcionarios")
+}
+
+model Usuario {
+  id            String       @id @default(uuid())
+  nome          String
+  email         String       @unique
+  senhaHash     String
+  papel         PapelUsuario @default(USUARIO)
+  ativo         Boolean      @default(true)
+  funcionarioId String?      @unique
+  funcionario   Funcionario? @relation(fields: [funcionarioId], references: [id], onDelete: SetNull)
+  criadoEm      DateTime     @default(now())
+  atualizadoEm  DateTime     @updatedAt
+
+  historico HistoricoAtividade[]
+
+  @@map("usuarios")
+}
+
+// Registro de atividades feitas por cada funcionário (ex.: tarefas, atendimentos)
+model Atividade {
+  id              String      @id @default(uuid())
+  titulo          String
+  descricao       String?
+  data            DateTime    @default(now())
+  duracaoMinutos  Int?
+  funcionarioId   String
+  funcionario     Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  criadoEm        DateTime    @default(now())
+  atualizadoEm    DateTime    @updatedAt
+
+  @@index([funcionarioId, data])
+  @@map("atividades")
+}
+
+model Compra {
+  id             String        @id @default(uuid())
+  descricao      String
+  fornecedor     String?
+  quantidade     Int
+  valorUnitario  Decimal       @db.Decimal(12, 2)
+  valorTotal     Decimal       @db.Decimal(12, 2)
+  dataCompra     DateTime      @default(now())
+  notaFiscal     String?
+  status         StatusCompra  @default(SOLICITADA)
+  departamentoId String?
+  departamento   Departamento? @relation(fields: [departamentoId], references: [id], onDelete: SetNull)
+  solicitanteId  String?
+  solicitante    Funcionario?  @relation(fields: [solicitanteId], references: [id], onDelete: SetNull)
+  perifericos    Periferico[]
+  criadoEm       DateTime      @default(now())
+  atualizadoEm   DateTime      @updatedAt
+
+  @@map("compras")
+}
+
+model Periferico {
+  id            String           @id @default(uuid())
+  tipo          String
+  marca         String?
+  modelo        String?
+  numeroSerie   String?          @unique
+  patrimonio    String?          @unique
+  status        StatusPeriferico @default(DISPONIVEL)
+  observacoes   String?
+  funcionarioId String?
+  funcionario   Funcionario?     @relation(fields: [funcionarioId], references: [id], onDelete: SetNull)
+  compraId      String?
+  compra        Compra?          @relation(fields: [compraId], references: [id], onDelete: SetNull)
+  criadoEm      DateTime         @default(now())
+  atualizadoEm  DateTime         @updatedAt
+
+  @@map("perifericos")
+}
+
+// Histórico (auditoria) de ações feitas pelos usuários no sistema
+model HistoricoAtividade {
+  id         String   @id @default(uuid())
+  acao       String
+  entidade   String
+  entidadeId String?
+  detalhes   Json?
+  usuarioId  String?
+  usuario    Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  criadoEm   DateTime @default(now())
+
+  @@index([entidade, entidadeId])
+  @@index([criadoEm])
+  @@map("historico_atividades")
 }

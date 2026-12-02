@@ -1,10 +1,58 @@
 @baseUrl = http://localhost:3333
+# Depois de fazer login, cole o token aqui
+@token = COLE_O_TOKEN_AQUI
+
+### ================= AUTENTICAÇÃO =================
+
+### Criar o primeiro administrador (só funciona com o banco sem usuários)
+POST {{baseUrl}}/auth/primeiro-acesso
+Content-Type: application/json
+
+{
+  "nome": "Administrador",
+  "email": "admin@empresa.com",
+  "senha": "troque-esta-senha"
+}
+
+### Login (copie o "token" da resposta para @token)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@empresa.com",
+  "senha": "troque-esta-senha"
+}
+
+### Usuário logado
+GET {{baseUrl}}/auth/eu
+Authorization: Bearer {{token}}
+
+### Criar usuário vinculado a um funcionário (ADMIN)
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Ana",
+  "email": "ana@empresa.com",
+  "senha": "senha-da-ana",
+  "papel": "USUARIO",
+  "funcionarioId": "COLE_O_ID_AQUI"
+}
+
+### Listar usuários (ADMIN)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+
+### ================= DEPARTAMENTOS =================
 
 ### Listar departamentos
 GET {{baseUrl}}/departamentos
+Authorization: Bearer {{token}}
 
 ### Criar departamento
 POST {{baseUrl}}/departamentos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -13,9 +61,11 @@ Content-Type: application/json
 
 ### Buscar departamento por id
 GET {{baseUrl}}/departamentos/COLE_O_ID_AQUI
+Authorization: Bearer {{token}}
 
 ### Atualizar departamento
 PUT {{baseUrl}}/departamentos/COLE_O_ID_AQUI
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -24,3 +74,106 @@ Content-Type: application/json
 
 ### Excluir departamento
 DELETE {{baseUrl}}/departamentos/COLE_O_ID_AQUI
+Authorization: Bearer {{token}}
+
+
+### ================= FUNCIONÁRIOS (filtros e paginação) =================
+
+### Listar com filtros: busca, departamentoId, cargo, ativo, admissaoDe, admissaoAte,
+### pagina, porPagina (máx. 100), ordenarPor (nome|cargo|salario|dataAdmissao|criadoEm), ordem (asc|desc)
+GET {{baseUrl}}/funcionarios?busca=ana&ativo=true&pagina=1&porPagina=20&ordenarPor=nome&ordem=asc
+Authorization: Bearer {{token}}
+
+### ================= ATIVIDADES (registro por funcionário) =================
+
+### Registrar atividade (USUARIO registra para si; ADMIN informa funcionarioId)
+POST {{baseUrl}}/atividades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Atendimento ao cliente X",
+  "descricao": "Configuração da VPN",
+  "duracaoMinutos": 45,
+  "data": "2026-12-02T14:00:00Z",
+  "funcionarioId": "COLE_O_ID_AQUI"
+}
+
+### Listar atividades (filtros: funcionarioId, departamentoId, busca, de, ate)
+GET {{baseUrl}}/atividades?de=2026-12-01&ordenarPor=data&ordem=desc
+Authorization: Bearer {{token}}
+
+### Resumo: quantidade e minutos por funcionário no período
+GET {{baseUrl}}/atividades/resumo?de=2026-12-01&ate=2026-12-31
+Authorization: Bearer {{token}}
+
+### ================= COMPRAS =================
+
+### Registrar compra (USUARIO só cria como SOLICITADA)
+POST {{baseUrl}}/compras
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descricao": "Mouse sem fio",
+  "fornecedor": "Loja X",
+  "quantidade": 3,
+  "valorUnitario": "89.90",
+  "departamentoId": "COLE_O_ID_AQUI"
+}
+
+### Listar compras (filtros: busca, status, departamentoId, solicitanteId, de, ate)
+GET {{baseUrl}}/compras?status=SOLICITADA
+Authorization: Bearer {{token}}
+
+### Resumo de gastos por status e departamento
+GET {{baseUrl}}/compras/resumo
+Authorization: Bearer {{token}}
+
+### Alterar status (ADMIN): SOLICITADA | APROVADA | RECEBIDA | CANCELADA
+PATCH {{baseUrl}}/compras/COLE_O_ID_AQUI/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "APROVADA"
+}
+
+### ================= PERIFÉRICOS =================
+
+### Cadastrar periférico (ADMIN)
+POST {{baseUrl}}/perifericos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipo": "Monitor",
+  "marca": "Dell",
+  "modelo": "P2422H",
+  "numeroSerie": "SN123456",
+  "patrimonio": "PAT-0001",
+  "compraId": null
+}
+
+### Listar periféricos (filtros: busca, tipo, status, funcionarioId, semResponsavel)
+GET {{baseUrl}}/perifericos?semResponsavel=true
+Authorization: Bearer {{token}}
+
+### Atribuir a um funcionário (ADMIN)
+POST {{baseUrl}}/perifericos/COLE_O_ID_AQUI/atribuir
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "funcionarioId": "COLE_O_ID_AQUI"
+}
+
+### Devolver (ADMIN)
+POST {{baseUrl}}/perifericos/COLE_O_ID_AQUI/devolver
+Authorization: Bearer {{token}}
+
+### ================= HISTÓRICO (ADMIN) =================
+
+### Filtros: entidade, entidadeId, usuarioId, acao, de, ate, pagina, porPagina
+GET {{baseUrl}}/historico?entidade=periferico
+Authorization: Bearer {{token}}
