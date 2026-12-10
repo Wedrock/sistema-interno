@@ -15,7 +15,6 @@ const mensagens = {
 export class PerifericoController {
     constructor(private readonly perifericoService: PerifericoService) {}
 
-    // GET /perifericos?busca=&tipo=&status=&funcionarioId=&semResponsavel=true&pagina=&porPagina=&ordenarPor=tipo&ordem=asc
     listar = async (req: Request, res: Response) => {
         try {
             const { query } = req;

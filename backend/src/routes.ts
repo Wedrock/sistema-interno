@@ -2,6 +2,7 @@ import { RequestHandler, Router } from 'express'
 
 import { autenticar, autorizar } from './middlewares/autenticar'
 import { historico } from './middlewares/historico'
+import { atestadosRoutes } from './modules/atestados/atestados.routes'
 import { atividadesRoutes } from './modules/atividades/atividades.routes'
 import { authRoutes, usuariosRoutes } from './modules/auth/auth.routes'
 import { comprasRoutes } from './modules/compras/compras.routes'
@@ -32,6 +33,7 @@ routes.use('/departamentos', somenteAdminParaEscrita, historico('departamento'),
 routes.use('/funcionarios', somenteAdminParaEscrita, historico('funcionario'), funcionariosRoutes)
 routes.use('/usuarios', usuariosRoutes)
 routes.use('/atividades', atividadesRoutes)
+routes.use('/atestados', atestadosRoutes)
 routes.use('/compras', comprasRoutes)
 routes.use('/perifericos', perifericosRoutes)
 routes.use('/historico', historicoRoutes)

@@ -17,10 +17,6 @@ function lerFiltros(req: Request): FiltrosAtividade {
     };
 }
 
-/**
- * ADMIN pode registrar/editar atividades de qualquer funcionário.
- * USUARIO só mexe nas atividades do funcionário vinculado ao seu login.
- */
 function funcionarioPermitido(req: Request, funcionarioId: string | undefined) {
     const usuario = req.usuario!;
     if (usuario.papel === 'ADMIN') {
@@ -39,7 +35,6 @@ function funcionarioPermitido(req: Request, funcionarioId: string | undefined) {
 export class AtividadeController {
     constructor(private readonly atividadeService: AtividadeService) {}
 
-    // GET /atividades?funcionarioId=&departamentoId=&busca=&de=&ate=&pagina=&porPagina=&ordenarPor=data&ordem=desc
     listar = async (req: Request, res: Response) => {
         try {
             const paginacao = lerPaginacao(req.query);

@@ -54,6 +54,7 @@ model Funcionario {
   atividades   Atividade[]
   compras      Compra[]
   perifericos  Periferico[]
+  atestados    Atestado[]
 
   @@map("funcionarios")
 }
@@ -129,6 +130,21 @@ model Periferico {
   atualizadoEm  DateTime         @updatedAt
 
   @@map("perifericos")
+}
+
+model Atestado {
+  id            String      @id @default(uuid())
+  funcionarioId String
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  dataInicio    DateTime
+  dataFim       DateTime
+  cid           String?
+  motivo        String?
+  observacoes   String?
+  criadoEm      DateTime    @default(now())
+  atualizadoEm  DateTime    @updatedAt
+
+  @@map("atestados")
 }
 
 // Histórico (auditoria) de ações feitas pelos usuários no sistema
