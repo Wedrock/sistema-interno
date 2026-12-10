@@ -61,6 +61,18 @@ export interface Atividade {
   funcionario: FuncionarioResumido
 }
 
+export interface Atestado {
+  id: string
+  funcionarioId: string
+  dataInicio: string
+  dataFim: string
+  cid: string | null
+  motivo: string | null
+  observacoes: string | null
+  criadoEm: string
+  funcionario: { id: string; nome: string; departamento: { id: string; nome: string } | null }
+}
+
 export interface ResumoAtividade {
   funcionarioId: string
   quantidade: number

@@ -30,6 +30,7 @@ const ENTIDADES: Record<string, { rotulo: string; plural: string }> = {
   funcionario: { rotulo: 'Funcionário', plural: 'Funcionários' },
   departamento: { rotulo: 'Departamento', plural: 'Departamentos' },
   atividade: { rotulo: 'Atividade', plural: 'Atividades' },
+  atestado: { rotulo: 'Atestado', plural: 'Atestados' },
   compra: { rotulo: 'Compra', plural: 'Compras' },
   periferico: { rotulo: 'Periférico', plural: 'Periféricos' },
   usuario: { rotulo: 'Usuário', plural: 'Usuários' },

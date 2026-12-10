@@ -28,6 +28,7 @@ export const MENU: SecaoMenu[] = [
     titulo: 'Operação',
     itens: [
       { caminho: '/atividades', titulo: 'Atividades', icone: 'tarefa' },
+      { caminho: '/atestados', titulo: 'Atestados', icone: 'atestado' },
       { caminho: '/compras', titulo: 'Compras', icone: 'carrinho' },
       { caminho: '/perifericos', titulo: 'Periféricos', icone: 'monitor' },
     ],

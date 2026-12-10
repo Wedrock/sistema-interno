@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AppLayout } from '@/components/layout/AppLayout'
+import { AtestadosPage } from '@/features/atestados/AtestadosPage'
 import { AtividadesPage } from '@/features/atividades/AtividadesPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RotaProtegida } from '@/features/auth/RotaProtegida'
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: 'funcionarios', element: <FuncionariosPage /> },
       { path: 'departamentos', element: <DepartamentosPage /> },
       { path: 'atividades', element: <AtividadesPage /> },
+      { path: 'atestados', element: <AtestadosPage /> },
       { path: 'compras', element: <ComprasPage /> },
       { path: 'perifericos', element: <PerifericosPage /> },
       { path: 'usuarios', element: <RotaProtegida soAdmin><UsuariosPage /></RotaProtegida> },
