@@ -1,11 +1,18 @@
 import { Request, Response } from 'express';
 
 import { Prisma } from '../../generated/prisma/client';
+import { ErroHttp, lerBooleano, lerData, lerOrdenacao, lerPaginacao, lerTexto, respostaPaginada } from '../../lib/http';
 import { DadosFuncionario, FuncionarioService } from './funcionarios.service';
+
+const CAMPOS_ORDENACAO = ['nome', 'cargo', 'salario', 'dataAdmissao', 'criadoEm'] as const;
 
 type RequestComId = Request<{ id: string }>;
 
 function tratarErro(error: unknown, res: Response, mensagemPadrao: string) {
+    if (error instanceof ErroHttp) {
+        res.status(error.status).json({ mensagem: error.message });
+        return;
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
             res.status(409).json({ mensagem: 'Já existe um funcionário com esse email' });
@@ -24,10 +31,24 @@ function tratarErro(error: unknown, res: Response, mensagemPadrao: string) {
 export class FuncionarioController {
     constructor(private readonly funcionarioService: FuncionarioService) {}
 
+    // GET /funcionarios?busca=&departamentoId=&cargo=&ativo=true&admissaoDe=&admissaoAte=&pagina=1&porPagina=20&ordenarPor=nome&ordem=asc
     listar = async (req: Request, res: Response) => {
         try {
-            const funcionarios = await this.funcionarioService.listar();
-            res.json(funcionarios);
+            const { query } = req;
+            const paginacao = lerPaginacao(query);
+            const { dados, total } = await this.funcionarioService.listar(
+                {
+                    busca: lerTexto(query, 'busca'),
+                    departamentoId: lerTexto(query, 'departamentoId'),
+                    cargo: lerTexto(query, 'cargo'),
+                    ativo: lerBooleano(query, 'ativo'),
+                    admissaoDe: lerData(query, 'admissaoDe'),
+                    admissaoAte: lerData(query, 'admissaoAte'),
+                },
+                paginacao,
+                lerOrdenacao(query, CAMPOS_ORDENACAO, 'nome'),
+            );
+            res.json(respostaPaginada(dados, total, paginacao));
         } catch (error) {
             tratarErro(error, res, 'Erro ao listar funcionários');
         }
