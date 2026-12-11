@@ -19,6 +19,31 @@ enum StatusCompra {
   CANCELADA
 }
 
+enum StatusChamado {
+  ABERTO
+  EM_ANDAMENTO
+  AGUARDANDO_USUARIO
+  RESOLVIDO
+  CANCELADO
+}
+
+enum PrioridadeChamado {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum CategoriaChamado {
+  COMPUTADOR
+  SOFTWARE
+  REDE_INTERNET
+  IMPRESSORA
+  ACESSO_SENHA
+  EMAIL
+  OUTRO
+}
+
 enum StatusPeriferico {
   DISPONIVEL
   EM_USO
@@ -50,11 +75,13 @@ model Funcionario {
   criadoEm       DateTime     @default(now())
   atualizadoEm   DateTime     @updatedAt
 
-  usuario      Usuario?
-  atividades   Atividade[]
-  compras      Compra[]
-  perifericos  Periferico[]
-  atestados    Atestado[]
+  usuario            Usuario?
+  atividades         Atividade[]
+  compras            Compra[]
+  perifericos        Periferico[]
+  atestados          Atestado[]
+  chamadosAbertos    Chamado[]    @relation("ChamadoSolicitante")
+  chamadosAtribuidos Chamado[]    @relation("ChamadoResponsavel")
 
   @@map("funcionarios")
 }
@@ -78,15 +105,15 @@ model Usuario {
 
 // Registro de atividades feitas por cada funcionário (ex.: tarefas, atendimentos)
 model Atividade {
-  id              String      @id @default(uuid())
-  titulo          String
-  descricao       String?
-  data            DateTime    @default(now())
-  duracaoMinutos  Int?
-  funcionarioId   String
-  funcionario     Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
-  criadoEm        DateTime    @default(now())
-  atualizadoEm    DateTime    @updatedAt
+  id             String      @id @default(uuid())
+  titulo         String
+  descricao      String?
+  data           DateTime    @default(now())
+  duracaoMinutos Int?
+  funcionarioId  String
+  funcionario    Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  criadoEm       DateTime    @default(now())
+  atualizadoEm   DateTime    @updatedAt
 
   @@index([funcionarioId, data])
   @@map("atividades")
@@ -133,18 +160,57 @@ model Periferico {
 }
 
 model Atestado {
-  id            String      @id @default(uuid())
+  id            String          @id @default(uuid())
   funcionarioId String
-  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  funcionario   Funcionario     @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
   dataInicio    DateTime
   dataFim       DateTime
   cid           String?
   motivo        String?
   observacoes   String?
-  criadoEm      DateTime    @default(now())
-  atualizadoEm  DateTime    @updatedAt
+  anexos        AtestadoAnexo[]
+  criadoEm      DateTime        @default(now())
+  atualizadoEm  DateTime        @updatedAt
 
   @@map("atestados")
+}
+
+// Foto ou documento que comprova o atestado (arquivo guardado no próprio banco)
+model AtestadoAnexo {
+  id         String   @id @default(uuid())
+  atestadoId String
+  atestado   Atestado @relation(fields: [atestadoId], references: [id], onDelete: Cascade)
+  nome       String
+  tipo       String
+  tamanho    Int
+  dados      Bytes
+  criadoEm   DateTime @default(now())
+
+  @@index([atestadoId])
+  @@map("atestado_anexos")
+}
+
+// Chamado (ticket) para a equipe de TI
+model Chamado {
+  id            String            @id @default(uuid())
+  numero        Int               @unique @default(autoincrement())
+  titulo        String
+  descricao     String
+  categoria     CategoriaChamado  @default(OUTRO)
+  prioridade    PrioridadeChamado @default(MEDIA)
+  status        StatusChamado     @default(ABERTO)
+  solicitanteId String
+  solicitante   Funcionario       @relation("ChamadoSolicitante", fields: [solicitanteId], references: [id], onDelete: Cascade)
+  responsavelId String?
+  responsavel   Funcionario?      @relation("ChamadoResponsavel", fields: [responsavelId], references: [id], onDelete: SetNull)
+  solucao       String?
+  resolvidoEm   DateTime?
+  criadoEm      DateTime          @default(now())
+  atualizadoEm  DateTime          @updatedAt
+
+  @@index([status])
+  @@index([solicitanteId])
+  @@map("chamados")
 }
 
 // Histórico (auditoria) de ações feitas pelos usuários no sistema

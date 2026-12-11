@@ -33,25 +33,24 @@ export function DashboardPage() {
       <CabecalhoPagina titulo="Dashboard" />
       <main>
         <section className="kpis">
-          <Kpi rotulo="Funcionários" valor={funcionarios.length} icone="pessoas" cor="primaria"
+          <Kpi rotulo="Funcionários" valor={funcionarios.length}
             nota={<><b>{funcionarios.length - ativos.length}</b> inativo(s)</>} />
-          <Kpi rotulo="Ativos" valor={ativos.length} icone="check" cor="verde"
+          <Kpi rotulo="Ativos" valor={ativos.length}
             progresso={funcionarios.length ? (ativos.length / funcionarios.length) * 100 : 0} />
-          <Kpi rotulo="Departamentos" valor={departamentos.length} icone="predio" cor="amarelo"
+          <Kpi rotulo="Departamentos" valor={departamentos.length}
             nota={depsSemPessoas ? <><b>{depsSemPessoas}</b> sem funcionários</> : 'todos com equipe'} />
-          <Kpi rotulo="Folha mensal (ativos)" valor={moedaCurta(folha)} dica={moeda(folha)} icone="dinheiro" cor="vermelho"
+          <Kpi rotulo="Folha mensal (ativos)" valor={moedaCurta(folha)} dica={moeda(folha)}
             nota={`média ${moeda(media)}`} />
         </section>
 
         <section className="kpis">
-          <Kpi rotulo="Atividades no mês" valor={op?.atividades.quantidade ?? '—'} icone="tarefa" cor="primaria"
+          <Kpi rotulo="Atividades no mês" valor={op?.atividades.quantidade ?? '—'}
             nota={op && <><b>{duracao(op.atividades.minutos)}</b> registradas · {op.atividades.pessoas} pessoa(s)</>} />
           <Kpi rotulo="Compras no mês" valor={op ? moedaCurta(op.compras.gasto) : '—'} dica={op && moeda(op.compras.gasto)}
-            icone="carrinho" cor="amarelo"
             nota={op && <><b>{op.compras.quantidade}</b> compra(s), sem canceladas</>} />
-          <Kpi rotulo="Compras aguardando aprovação" valor={op?.pendentes.quantidade ?? '—'} icone="carrinho" cor="vermelho"
+          <Kpi rotulo="Compras aguardando aprovação" valor={op?.pendentes.quantidade ?? '—'}
             nota={op && (op.pendentes.quantidade ? `${moeda(op.pendentes.valor)} em solicitações` : 'nada pendente')} />
-          <Kpi rotulo="Periféricos em uso" valor={op?.perifericos.emUso ?? '—'} icone="monitor" cor="verde"
+          <Kpi rotulo="Periféricos em uso" valor={op?.perifericos.emUso ?? '—'}
             nota={op && <><b>{op.perifericos.disponiveis}</b> disponível(is) em estoque</>} />
         </section>
 

@@ -26,7 +26,6 @@ export class ErroApi extends Error {
   }
 }
 
-// Chamado quando a API responde 401 (o AuthProvider registra o tratamento)
 let aoExpirarSessao: () => void = () => {}
 export function definirAoExpirarSessao(fn: () => void) {
   aoExpirarSessao = fn
@@ -34,34 +33,48 @@ export function definirAoExpirarSessao(fn: () => void) {
 
 type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-async function requisitar<T>(metodo: Metodo, caminho: string, corpo?: unknown): Promise<T> {
-  const headers: Record<string, string> = {}
+interface Corpo {
+  body: BodyInit
+  /** Omitido para FormData: o navegador define o Content-Type com o boundary. */
+  tipo?: string
+  headers?: Record<string, string>
+}
+
+async function enviar(metodo: Metodo, caminho: string, corpo?: Corpo): Promise<Response> {
+  const headers: Record<string, string> = { ...corpo?.headers }
   if (sessao.token) headers.Authorization = `Bearer ${sessao.token}`
-  if (corpo !== undefined) headers['Content-Type'] = 'application/json'
+  if (corpo?.tipo) headers['Content-Type'] = corpo.tipo
 
-  const resposta = await fetch(API_URL + caminho, {
-    method: metodo,
-    headers,
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  })
-
-  const texto = await resposta.text()
-  let dados: unknown = null
-  try {
-    dados = texto ? JSON.parse(texto) : null
-  } catch {
-    /* resposta não-JSON */
-  }
+  const resposta = await fetch(API_URL + caminho, { method: metodo, headers, body: corpo?.body })
 
   if (resposta.status === 401 && !caminho.startsWith('/auth/login')) {
     aoExpirarSessao()
     throw new ErroApi(401, 'Sua sessão expirou. Entre novamente.')
   }
   if (!resposta.ok) {
-    const mensagem = (dados as { mensagem?: string } | null)?.mensagem
+    let mensagem: string | undefined
+    try {
+      mensagem = ((await resposta.json()) as { mensagem?: string } | null)?.mensagem
+    } catch {
+      /* resposta não-JSON */
+    }
     throw new ErroApi(resposta.status, mensagem ?? `Erro ${resposta.status}`)
   }
-  return dados as T
+  return resposta
+}
+
+async function requisitar<T>(metodo: Metodo, caminho: string, corpo?: unknown): Promise<T> {
+  const resposta = await enviar(
+    metodo,
+    caminho,
+    corpo === undefined ? undefined : { body: JSON.stringify(corpo), tipo: 'application/json' },
+  )
+  const texto = await resposta.text()
+  try {
+    return (texto ? JSON.parse(texto) : null) as T
+  } catch {
+    return null as T
+  }
 }
 
 export const api = {
@@ -70,11 +83,26 @@ export const api = {
   put: <T = void>(caminho: string, corpo: unknown) => requisitar<T>('PUT', caminho, corpo),
   patch: <T = void>(caminho: string, corpo: unknown) => requisitar<T>('PATCH', caminho, corpo),
   delete: (caminho: string) => requisitar<void>('DELETE', caminho),
+  /** Envia um arquivo como corpo da requisição (nome no cabeçalho X-Nome-Arquivo). */
+  enviarArquivo: async <T = void>(caminho: string, arquivo: File): Promise<T> => {
+    const resposta = await enviar('POST', caminho, {
+      body: arquivo,
+      tipo: arquivo.type || 'application/octet-stream',
+      headers: { 'X-Nome-Arquivo': encodeURIComponent(arquivo.name) },
+    })
+    const texto = await resposta.text()
+    return (texto ? JSON.parse(texto) : null) as T
+  },
+  /** Envia um formulário multipart (campos + arquivos) numa só requisição. */
+  enviarFormulario: async <T = void>(caminho: string, form: FormData): Promise<T> => {
+    const texto = await (await enviar('POST', caminho, { body: form })).text()
+    return (texto ? JSON.parse(texto) : null) as T
+  },
+  baixarArquivo: async (caminho: string): Promise<Blob> => (await enviar('GET', caminho)).blob(),
 }
 
 type Parametros = Record<string, string | number | boolean | null | undefined>
 
-/** Monta "?a=1&b=2" ignorando valores vazios. */
 export function qs(params: Parametros): string {
   const p = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) {
@@ -84,7 +112,6 @@ export function qs(params: Parametros): string {
   return s ? `?${s}` : ''
 }
 
-/** Busca todas as páginas de uma listagem paginada. */
 export async function buscarTodos<T>(caminho: string, filtros: Parametros = {}): Promise<T[]> {
   const todos: T[] = []
   for (let pagina = 1; ; pagina++) {

@@ -4,12 +4,10 @@ import { CabecalhoPagina } from '@/components/layout/CabecalhoPagina'
 import { Avatar } from '@/components/ui/Avatar'
 import { BotaoEditar, BotaoExcluir } from '@/components/ui/BotaoAcao'
 import { useConfirmar } from '@/components/ui/Confirmar'
-import { Icone } from '@/components/ui/Icone'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { contagemPorDepartamento, type DepartamentoComEquipe } from '@/lib/estatisticas'
 import { chaves, useDepartamentos, useTodosFuncionarios } from '@/hooks/useDadosBase'
 import { useMutacao } from '@/hooks/useMutacao'
-import { corDe } from '@/lib/cores'
 import { data, moedaCurta } from '@/lib/formato'
 import type { Departamento } from '@/types/api'
 
@@ -65,11 +63,9 @@ interface CardProps {
 }
 
 function CardDepartamento({ departamento: d, podeEditar, onEditar, onExcluir }: CardProps) {
-  const cor = corDe(d.nome)
   return (
     <div className="painel card-dep">
       <div className="linha1">
-        <div className="kpi-icone" style={{ background: `${cor}22`, color: cor }}><Icone nome="predio" /></div>
         <div><h3>{d.nome}</h3><small>desde {data(d.criadoEm)}</small></div>
         {podeEditar && (
           <div className="acoes-card">

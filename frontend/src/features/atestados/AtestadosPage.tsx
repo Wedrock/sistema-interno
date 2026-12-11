@@ -16,9 +16,11 @@ import { useMutacao } from '@/hooks/useMutacao'
 import { hojeISO } from '@/lib/datas'
 import { data } from '@/lib/formato'
 import { POR_PAGINA } from '@/lib/status'
+import { toast } from '@/lib/toast'
 import type { Atestado } from '@/types/api'
 
 import { atestadosApi, CHAVES_ATESTADOS, diaISO, diasAtestado, useAtestados } from './api'
+import { LinkAnexo } from './Anexos'
 import { AtestadoForm } from './AtestadoForm'
 
 function TagSituacao({ atestado }: { atestado: Atestado }) {
@@ -29,7 +31,7 @@ function TagSituacao({ atestado }: { atestado: Atestado }) {
 }
 
 export function AtestadosPage() {
-  const { ehAdmin } = useAuth()
+  const { usuario, ehAdmin } = useAuth()
   const confirmar = useConfirmar()
   const { funcionarios } = useTodosFuncionarios()
   const [editando, setEditando] = useState<Atestado | null | undefined>(undefined)
@@ -43,9 +45,17 @@ export function AtestadosPage() {
 
   const excluir = useMutacao(atestadosApi.excluir, { invalidar: CHAVES_ATESTADOS, sucesso: 'Atestado excluído' })
 
+  // Qualquer usuário registra o próprio atestado; editar e excluir continua só com o admin
+  const abrirNovo = () => {
+    if (!ehAdmin && !usuario?.funcionarioId) {
+      return toast.erro('Seu usuário não está vinculado a um funcionário. Peça ao administrador.')
+    }
+    setEditando(null)
+  }
+
   return (
     <>
-      <CabecalhoPagina titulo="Atestados" acao={ehAdmin ? { texto: 'Registrar atestado', onClick: () => setEditando(null) } : undefined} />
+      <CabecalhoPagina titulo="Atestados" acao={{ texto: 'Registrar atestado', onClick: abrirNovo }} />
       <main>
         <Painel>
           <Filtros onLimpar={limpar}>
@@ -57,10 +67,10 @@ export function AtestadosPage() {
           </Filtros>
 
           <Tabela
-            colunas={<><th>Funcionário</th><th>Período</th><th>Dias</th><th>Motivo</th><th>Situação</th><th /></>}
-            totalColunas={6}
+            colunas={<><th>Funcionário</th><th>Período</th><th>Dias</th><th>Motivo</th><th>Comprovante</th><th>Situação</th><th /></>}
+            totalColunas={7}
             carregando={isLoading}
-            vazio={ehAdmin ? 'Nenhum atestado encontrado. Use “Registrar atestado” para lançar um.' : 'Nenhum atestado encontrado.'}
+            vazio="Nenhum atestado encontrado. Use “Registrar atestado” para lançar um."
           >
             {resultado?.dados.map((a) => (
               <tr key={a.id}>
@@ -70,6 +80,13 @@ export function AtestadosPage() {
                 <td className="texto">
                   {a.motivo ?? '—'}{a.cid && <small>CID {a.cid}</small>}
                   {a.observacoes && <small>{a.observacoes}</small>}
+                </td>
+                <td>
+                  {a.anexos.length ? (
+                    <div className="anexos-celula">
+                      {a.anexos.map((x) => <LinkAnexo key={x.id} atestadoId={a.id} anexo={x} />)}
+                    </div>
+                  ) : '—'}
                 </td>
                 <td><TagSituacao atestado={a} /></td>
                 <td className="acoes">

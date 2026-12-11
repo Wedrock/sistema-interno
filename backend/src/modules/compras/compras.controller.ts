@@ -23,7 +23,6 @@ function lerFiltros(req: Request): FiltrosCompra {
 export class CompraController {
     constructor(private readonly compraService: CompraService) {}
 
-    // GET /compras?busca=&status=&departamentoId=&solicitanteId=&de=&ate=&pagina=&porPagina=&ordenarPor=dataCompra&ordem=desc
     listar = async (req: Request, res: Response) => {
         try {
             const paginacao = lerPaginacao(req.query);
@@ -59,7 +58,6 @@ export class CompraController {
             if (!dados?.descricao || dados.quantidade === undefined || dados.valorUnitario === undefined) {
                 throw new ErroHttp(400, 'Informe descricao, quantidade e valorUnitario');
             }
-            // Quem não é ADMIN só pode abrir solicitação; aprovação é feita pelo endpoint de status
             if (req.usuario!.papel !== 'ADMIN') {
                 dados.status = 'SOLICITADA';
                 dados.solicitanteId ??= req.usuario!.funcionarioId;

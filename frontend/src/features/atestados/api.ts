@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { api, qs } from '@/lib/api'
-import type { Atestado, Paginado } from '@/types/api'
+import type { AnexoAtestado, Atestado, Paginado } from '@/types/api'
 
 export interface FiltrosAtestados {
   funcionarioId: string
@@ -12,7 +12,8 @@ export interface FiltrosAtestados {
 }
 
 export interface DadosAtestado {
-  funcionarioId: string
+  /** Só o admin informa; o usuário comum registra para si mesmo. */
+  funcionarioId?: string
   dataInicio: string
   dataFim: string
   cid: string | null
@@ -30,9 +31,43 @@ export function useAtestados(filtros: FiltrosAtestados, pagina: number, porPagin
 }
 
 export const atestadosApi = {
-  salvar: ({ id, ...dados }: DadosAtestado & { id?: string }) =>
-    id ? api.put(`/atestados/${id}`, dados) : api.post('/atestados', dados),
+  /** Cria o atestado já com os comprovantes (obrigatórios), numa única requisição. */
+  criar: (dados: DadosAtestado, anexos: File[]) => {
+    const form = new FormData()
+    form.append('dados', JSON.stringify(dados))
+    for (const arquivo of anexos) form.append('anexos', arquivo, arquivo.name)
+    return api.enviarFormulario<Atestado>('/atestados', form)
+  },
+  atualizar: (id: string, dados: DadosAtestado) => api.put<Atestado>(`/atestados/${id}`, dados),
   excluir: (id: string) => api.delete(`/atestados/${id}`),
+  anexar: (atestadoId: string, arquivo: File) => api.enviarArquivo<AnexoAtestado>(`/atestados/${atestadoId}/anexos`, arquivo),
+  excluirAnexo: (atestadoId: string, anexoId: string) => api.delete(`/atestados/${atestadoId}/anexos/${anexoId}`),
+}
+
+export const TIPOS_ANEXO = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+export const TAMANHO_MAX_ANEXO = 10 * 1024 * 1024
+export const MAX_ANEXOS_CRIACAO = 5
+
+/** Abre o anexo numa nova aba (baixa com o token e mostra como blob). */
+export async function abrirAnexo(atestadoId: string, anexo: AnexoAtestado) {
+  // Abre a aba já no clique, senão o navegador bloqueia como pop-up
+  const aba = window.open('', '_blank')
+  try {
+    const blob = await api.baixarArquivo(`/atestados/${atestadoId}/anexos/${anexo.id}`)
+    const url = URL.createObjectURL(new Blob([blob], { type: anexo.tipo }))
+    if (aba) aba.location.href = url
+    else window.location.assign(url)
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (erro) {
+    aba?.close()
+    throw erro
+  }
+}
+
+export function tamanhoArquivo(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
 }
 
 export const CHAVES_ATESTADOS = [['atestados'], ['historico']]

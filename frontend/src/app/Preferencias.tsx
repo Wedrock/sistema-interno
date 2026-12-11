@@ -16,7 +16,7 @@ interface Preferencias {
 const Contexto = createContext<Preferencias | null>(null)
 
 export function PreferenciasProvider({ children }: { children: ReactNode }) {
-  const [tema, setTema] = useArmazenado<Tema>('tema', 'escuro')
+  const [tema, setTema] = useArmazenado<Tema>('tema', 'claro')
   const [sidebar, setSidebar] = useArmazenado<'aberta' | 'recolhida'>('sidebar', 'aberta')
 
   useEffect(() => {

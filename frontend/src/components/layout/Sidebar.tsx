@@ -18,7 +18,7 @@ export function Sidebar({ onNavegar }: { onNavegar: () => void }) {
   return (
     <aside>
       <div className="marca">
-        <div className="marca-logo"><Icone nome="logo" /></div>
+        <div className="marca-logo">SI</div>
         <div><b>Sistema Interno</b><small>Gestão de pessoas</small></div>
       </div>
 
@@ -51,6 +51,8 @@ export function Sidebar({ onNavegar }: { onNavegar: () => void }) {
 
 function StatusApi() {
   const status = useStatusApi()
+  // Só aparece quando há algo a dizer: com a API no ar, o indicador é ruído
+  if (status === 'online') return null
   const host = API_URL.replace(/^https?:\/\//, '')
   const info = {
     verificando: { classe: '', titulo: 'Verificando…', detalhe: 'API' },

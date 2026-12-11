@@ -24,6 +24,8 @@ const ACOES: Record<string, { rotulo: string; cor: CorTag; filtro: string }> = {
   STATUS: { rotulo: 'Mudou status', cor: 'amarelo', filtro: 'Mudança de status' },
   ATRIBUIR: { rotulo: 'Entregou', cor: 'azul', filtro: 'Atribuir' },
   DEVOLVER: { rotulo: 'Recebeu de volta', cor: 'amarelo', filtro: 'Devolver' },
+  ANEXOS: { rotulo: 'Anexou arquivo', cor: 'verde', filtro: 'Anexar arquivo' },
+  EXCLUIR_ANEXOS: { rotulo: 'Removeu anexo', cor: 'vermelho', filtro: 'Remover anexo' },
 }
 
 const ENTIDADES: Record<string, { rotulo: string; plural: string }> = {

@@ -1,4 +1,5 @@
-export const CORES = ['#4f7cff', '#3ccf91', '#f5b544', '#ff5d6c', '#a78bfa', '#38bdf8', '#f472b6', '#94a3b8']
+// Tons sóbrios, legíveis com texto branco nos dois temas
+export const CORES = ['#3f6b8a', '#2f7560', '#9a6b25', '#9e463d', '#64598a', '#4a7a80', '#85566e', '#6b675f']
 
 /** Cor estável derivada de um texto (mesmo nome → mesma cor). */
 export function corDe(texto: string) {

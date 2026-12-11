@@ -15,6 +15,11 @@ const tratarErros: ErrorRequestHandler = (error, _request, response, _next) => {
     return;
   }
 
+  if (error?.type === "entity.too.large") {
+    response.status(413).json({ mensagem: "Arquivo grande demais (máximo 10 MB)" });
+    return;
+  }
+
   console.error(error);
   response.status(error?.status ?? 500).json({ mensagem: "Erro interno do servidor" });
 };

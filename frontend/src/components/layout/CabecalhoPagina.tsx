@@ -9,12 +9,9 @@ interface Props {
 export function CabecalhoPagina({ titulo, acao }: Props) {
   return (
     <div className="cabecalho">
-      <div>
-        <h1>{titulo}</h1>
-        <div className="migalha">Início / <span>{titulo}</span></div>
-      </div>
+      <h1>{titulo}</h1>
       {acao && (
-        <button className="btn primario" onClick={acao.onClick}>
+        <button className="btn primario" style={{ marginLeft: 'auto' }} onClick={acao.onClick}>
           <Icone nome="mais" />
           <span>{acao.texto}</span>
         </button>

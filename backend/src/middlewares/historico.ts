@@ -12,7 +12,7 @@ const ACOES: Record<string, string> = {
 const CAMPOS_SENSIVEIS = ['senha', 'senhaHash', 'token'];
 
 function limparDados(corpo: unknown) {
-    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) return undefined;
+    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo) || Buffer.isBuffer(corpo)) return undefined;
     const copia: Record<string, unknown> = { ...(corpo as Record<string, unknown>) };
     for (const campo of CAMPOS_SENSIVEIS) delete copia[campo];
     return Object.keys(copia).length > 0 ? copia : undefined;
@@ -76,11 +76,16 @@ export function historico(entidade: string) {
             const idParam = typeof req.params.id === 'string' ? req.params.id : idDaUrl(req.originalUrl);
 
             // Rotas de ação como POST /:id/atribuir ou PATCH /:id/status viram ATRIBUIR / STATUS
-            const ultimoTrecho = req.path.split('/').filter(Boolean).at(-1);
-            const acao =
-                ultimoTrecho && !REGEX_UUID.test(ultimoTrecho) && req.path.split('/').filter(Boolean).length > 1
-                    ? ultimoTrecho.toUpperCase()
-                    : acaoPadrao;
+            // e sub-recursos como DELETE /:id/anexos/:anexoId viram EXCLUIR_ANEXOS
+            const trechos = req.path.split('/').filter(Boolean);
+            const ultimoTrecho = trechos.at(-1);
+            const penultimoTrecho = trechos.at(-2);
+            let acao = acaoPadrao;
+            if (ultimoTrecho && !REGEX_UUID.test(ultimoTrecho) && trechos.length > 1) {
+                acao = ultimoTrecho.toUpperCase();
+            } else if (penultimoTrecho && !REGEX_UUID.test(penultimoTrecho) && trechos.length > 2) {
+                acao = `${acaoPadrao}_${penultimoTrecho.toUpperCase()}`;
+            }
 
             void registrarHistorico({
                 acao,

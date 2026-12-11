@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 
-import { Icone } from '@/components/ui/Icone'
 import { useStatusApi } from '@/hooks/useStatusApi'
 
 import { useAuth } from './AuthProvider'
@@ -43,7 +42,7 @@ export function LoginPage() {
   return (
     <div className="tela-login">
       <div className="painel caixa-login">
-        <div className="marca-logo"><Icone nome="logo" /></div>
+        <div className="marca-logo">SI</div>
         <h1>{primeiroAcesso ? 'Criar administrador' : 'Entrar'}</h1>
         <p>{primeiroAcesso ? 'Só funciona enquanto não existir nenhum usuário cadastrado.' : 'Acesse com seu email e senha.'}</p>
 

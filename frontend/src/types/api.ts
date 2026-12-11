@@ -71,6 +71,15 @@ export interface Atestado {
   observacoes: string | null
   criadoEm: string
   funcionario: { id: string; nome: string; departamento: { id: string; nome: string } | null }
+  anexos: AnexoAtestado[]
+}
+
+export interface AnexoAtestado {
+  id: string
+  nome: string
+  tipo: string
+  tamanho: number
+  criadoEm: string
 }
 
 export interface ResumoAtividade {
