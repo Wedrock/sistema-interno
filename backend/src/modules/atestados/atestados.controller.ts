@@ -107,6 +107,26 @@ export class AtestadoController {
         }
     };
 
+    buscarPorFuncionario = async (req: Request, res: Response) => {
+        try {
+            const funcionarioId = funcionarioPermitido(req, lerTexto(req.query, 'funcionarioId'));
+            const { query } = req;
+            const paginacao = lerPaginacao(query);
+            const { dados, total } = await this.atestadoService.listar(
+                {
+                    funcionarioId,
+                    de: lerData(query, 'de'),
+                    ate: lerData(query, 'ate'),
+                },
+                paginacao,
+                lerOrdenacao(query, CAMPOS_ORDENACAO, 'dataInicio'),
+            );
+            res.json(respostaPaginada(dados, total, paginacao));
+        } catch (error) {
+            tratarErro(error, res, 'Erro ao listar atestados do funcionário');
+        }
+    }
+
     criar = async (req: Request, res: Response) => {
         try {
             const form = await lerFormulario(req);
